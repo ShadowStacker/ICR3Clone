@@ -1,0 +1,8 @@
+# Build output
+*.exe
+*.pdb
+
+# Radio images (keep personal dumps out of the repository)
+*.r3img
+*.tr3
+*.bin
