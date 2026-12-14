@@ -6,3 +6,6 @@
 *.r3img
 *.tr3
 *.bin
+
+# Python cache
+__pycache__/
