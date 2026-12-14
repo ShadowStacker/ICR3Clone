@@ -2,9 +2,28 @@
 
 A Windows tool to back up, edit, restore and copy the memory of an Icom IC-R3 receiver, using a homemade USB-to-TTL clone cable plugged into the radio's **[SP]** jack.
 
+> [!CAUTION]
+> ## ⚠️ DISCLAIMER: USE AT YOUR OWN RISK ⚠️
+>
+> **This is unofficial, hobbyist software. It is not made, supported or endorsed by Icom.** "Icom" and "IC-R3" are trademarks of Icom Inc. and are used here only to describe the radio this tool works with.
+>
+> - **No warranty of any kind.** The software, the cable design and all documentation are provided **as is**. You alone are responsible for anything that happens to your radio, your computer or your data.
+> - **Writing can erase or corrupt your radio's memory.** All 400 channels, scan edges and settings are overwritten on every write. **Always read and save a backup before writing.**
+> - **The memory format was reverse engineered** and is only partly decoded. Some fields (duplex direction, tone squelch, skip) are not understood yet, and the tone column is a best guess.
+> - **A homemade cable can damage your radio or adapter if it is wired wrongly.** Follow the diagram exactly, never connect the adapter's VCC pin, and plug into the **[SP]** jack only, never [A/V OUT].
+> - **Obey the law where you live.** Receiving some transmissions is restricted in many countries, and modifying a receiver to tune blocked bands (for example U.S. cellular frequencies) can be illegal. This project does not and will not help with that.
+>
+> If the radio stops working properly after a write, a full reset restores factory settings: hold **[FUNC] + [V/M] + [MODE]** while turning the power on (this erases all channels), then write your backup back.
+
+## Plug into the [SP] jack on top of the radio
+
+![Top of the radio: plug the clone cable into the [SP] jack, not the [A/V OUT] jack](docs/sp-jack.svg)
+
+**The cable goes in the [SP] (speaker/earphone) jack on the top of the radio.** The [A/V OUT] jack takes the same 3.5 mm plug but only outputs video and audio, so cloning won't work there.
+
 ## Download
 
-- **Releases:** download `ICR3Clone.exe` from the [Releases](../../releases) page, when one has been published.
+- **Releases (recommended):** download `ICR3Clone.exe` from the [latest release](../../releases/latest). No GitHub account needed.
 - **Latest build:** open the [Actions](../../actions) tab, choose the newest successful *Build* run, and download the **ICR3Clone** artifact (a zip containing the .exe). You need to be signed in to GitHub.
 
 Run **ICR3Clone.exe**. You don't need to install anything on Windows 10 or 11, because it uses the .NET Framework 4 that comes with Windows.
