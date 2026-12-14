@@ -39,7 +39,8 @@ Run **ICR3Clone.exe**. You don't need to install anything on Windows 10 or 11, b
   ```
   mcs -target:winexe -r:System.Windows.Forms.dll -r:System.Drawing.dll -out:ICR3Clone.exe src/*.cs
   ```
-- **Automatic builds:** every push to `main` is built and tested on Windows by GitHub Actions. Pushing a tag such as `v1.2` also publishes a release with the .exe attached.
+- **Automatic builds:** every push to `main` is built and tested on Windows by GitHub Actions.
+- **Publishing a release:** on GitHub, go to *Releases → Draft a new release*, create a tag such as `v1.2` on `main`, and click *Publish release*. The build then runs the tests and attaches `ICR3Clone.exe` to the release automatically (it takes about a minute).
 
 | File | Contents |
 |---|---|
