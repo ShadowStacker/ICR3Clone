@@ -17,9 +17,9 @@ A Windows tool to back up, edit, restore and copy the memory of an Icom IC-R3 re
 
 ## Plug into the [SP] jack on top of the radio
 
-![Top of the radio: plug the clone cable into the [SP] jack, not the [A/V OUT] jack](docs/sp-jack.svg)
+![Drawing of the radio: plug the clone cable into the [SP] jack on top, between the antenna and the dial, not the [A/V OUT] or [DC 6V] jacks on the right side](docs/sp-jack.svg)
 
-**The cable goes in the [SP] (speaker/earphone) jack on the top of the radio.** The [A/V OUT] jack takes the same 3.5 mm plug but only outputs video and audio, so cloning won't work there.
+**The cable goes in the [SP] (speaker/earphone) jack: the small hole on the top of the radio, between the antenna and the tuning dial.** The [A/V OUT] and [DC 6V] jacks on the right side are not for cloning.
 
 ## Download
 
