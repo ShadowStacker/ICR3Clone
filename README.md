@@ -48,6 +48,7 @@ Run **ICR3Clone.exe**. You don't need to install anything on Windows 10 or 11, b
 | `src/R3Memory.cs` | Memory layout and channel encoding |
 | `src/MainForm.cs` | Windows user interface |
 | `tests/Tests.cs` | Test suite |
+| `docs/make_*.py`, `docs/pixelart.py` | Generate the pixel-art README pictures (`python3 docs/make_sp_jack.py`, `python3 docs/make_wiring.py`) |
 
 ## Cable
 

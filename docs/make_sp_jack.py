@@ -1,98 +1,13 @@
 #!/usr/bin/env python3
-"""Generates docs/sp-jack.svg: an 8-bit style pixel-art picture showing where
-the clone cable plugs into the IC-R3 (the [SP] jack on top).
-
-Everything is drawn as square pixels (rects) so it looks the same everywhere,
-including the lettering (a built-in 5x7 pixel font: GitHub does not load web
-fonts inside README images).
-
-Run:  python3 docs/make_sp_jack.py
+"""Generates docs/sp-jack.svg: 8-bit pixel art showing where the clone cable
+plugs into the IC-R3 (the [SP] jack on top).   Run: python3 docs/make_sp_jack.py
 """
 import os
+import sys
 
-# 8-bit palette (PICO-8 style colours)
-BLACK, NAVY, PURPLE, DGREEN = "#000000", "#1D2B53", "#7E2553", "#008751"
-DGREY, LGREY, WHITE, RED = "#5F574F", "#C2C3C7", "#FFF1E8", "#FF004D"
-ORANGE, YELLOW, GREEN, BLUE = "#FFA300", "#FFEC27", "#00E436", "#29ADFF"
-LAV = "#83769C"
-BG = "#10182e"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pixelart import *  # noqa: E402,F401,F403
 
-W, H = 960, 790
-rects = []  # (x, y, w, h, colour)
-
-
-def px(x, y, w, h, c):
-    rects.append((x, y, w, h, c))
-
-
-# ---------------------------------------------------------------- pixel font
-FONT = {
-    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
-    "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
-    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
-    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
-    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
-    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "J": ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
-    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
-    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
-    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
-    "N": ["#...#", "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#"],
-    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
-    "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
-    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
-    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
-    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
-    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
-    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
-    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
-    "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
-    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
-    "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
-    "3": ["#####", "...#.", "..#..", "...#.", "....#", "#...#", ".###."],
-    "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
-    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
-    "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
-    "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
-    "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
-    "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
-    "[": [".###.", ".#...", ".#...", ".#...", ".#...", ".#...", ".###."],
-    "]": [".###.", "...#.", "...#.", "...#.", "...#.", "...#.", ".###."],
-    "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
-    ":": [".....", "..#..", "..#..", ".....", "..#..", "..#..", "....."],
-    "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
-    "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
-    ">": [".#...", "..#..", "...#.", "....#", "...#.", "..#..", ".#..."],
-    ".": [".....", ".....", ".....", ".....", ".....", ".##..", ".##.."],
-    ",": [".....", ".....", ".....", ".....", ".##..", "..#..", ".#..."],
-    "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
-    " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
-}
-
-
-def text(x, y, s, p, c, shadow=None):
-    """Draw text with pixel size p; returns the width in px."""
-    cx = x
-    for ch in s.upper():
-        g = FONT[ch]
-        for r, row in enumerate(g):
-            for k, bit in enumerate(row):
-                if bit == "#":
-                    if shadow:
-                        px(cx + k * p + p, y + r * p + p, p, p, shadow)
-                    px(cx + k * p, y + r * p, p, p, c)
-        cx += 6 * p
-    return cx - x
-
-
-# ---------------------------------------------------------------- helpers
 U = 4  # one "pixel" of the radio drawing
 
 
@@ -100,42 +15,8 @@ def block(ux, uy, uw, uh, c, ox, oy):
     px(ox + ux * U, oy + uy * U, uw * U, uh * U, c)
 
 
-def box(x, y, w, h, border, fill, t=4):
-    px(x, y, w, h, border)
-    px(x + t, y + t, w - 2 * t, h - 2 * t, fill)
-    # notch the corners for a chunky 8-bit frame
-    for cx, cy in ((x, y), (x + w - t, y), (x, y + h - t), (x + w - t, y + h - t)):
-        px(cx, cy, t, t, BG)
-
-
-def hline(x1, x2, y, c, t=8):
-    px(min(x1, x2), y - t // 2, abs(x2 - x1), t, c)
-
-
-def vline(x, y1, y2, c, t=8):
-    px(x - t // 2, min(y1, y2), t, abs(y2 - y1), c)
-
-
-def head(x, y, d, c, n=4):
-    """Stepped pixel arrow head with its tip at (x, y); d in L/R/U/D."""
-    for i in range(n + 1):
-        s = i * 4  # half width grows away from the tip
-        if d == "L":
-            px(x + i * 4, y - s - 2, 4, 2 * s + 4, c)
-        elif d == "R":
-            px(x - i * 4 - 4, y - s - 2, 4, 2 * s + 4, c)
-        elif d == "D":
-            px(x - s - 2, y - i * 4 - 4, 2 * s + 4, 4, c)
-        elif d == "U":
-            px(x - s - 2, y + i * 4, 2 * s + 4, 4, c)
-
-
 # ---------------------------------------------------------------- scene
-px(0, 0, W, H, BG)
-# chunky outer frame
-for t, c in ((0, NAVY), (4, LAV), (8, NAVY)):
-    px(t, t, W - 2 * t, 4, c); px(t, H - t - 4, W - 2 * t, 4, c)
-    px(t, t, 4, H - 2 * t, c); px(W - t - 4, t, 4, H - 2 * t, c)
+start(960, 790)
 
 text(32, 30, "WHERE TO PLUG IN THE CABLE", 4, YELLOW, shadow=PURPLE)
 text(32, 74, "IC-R3 FRONT VIEW - LAYOUT FROM THE MANUAL, PAGE 2", 2, LGREY)
@@ -157,15 +38,16 @@ block(2, 21, 60, 3, LAV, ox, oy)                       # top band
 block(1, 24, 1, 98, "#6f6760", ox, oy)                 # left highlight
 # [SP] jack: small hole in the top band, with a light rim
 block(27, 20, 10, 4, LGREY, ox, oy); block(28, 21, 8, 2, BLACK, ox, oy)
-# colour LCD showing "CLONE"
-block(6, 28, 52, 38, BLACK, ox, oy); block(8, 30, 48, 34, BLUE, ox, oy)
-block(8, 30, 48, 3, "#5fc6ff", ox, oy)
-text(ox + 14 * U, oy + 43 * U, "CLONE", 4, YELLOW, shadow=NAVY)
+# colour LCD (off in clone mode): dark glass with a glare
+block(6, 28, 52, 38, BLACK, ox, oy); block(8, 30, 48, 34, "#1b2233", ox, oy)
+for i in range(6):
+    block(40 - i, 33 + i, 2, 1, "#3a4560", ox, oy); block(46 - i, 33 + i, 1, 1, "#3a4560", ox, oy)
 # joystick
 block(7, 71, 10, 12, BLACK, ox, oy); block(6, 73, 12, 8, BLACK, ox, oy)
 block(8, 72, 8, 10, LGREY, ox, oy); block(7, 74, 10, 6, LGREY, ox, oy); block(11, 76, 2, 2, DGREY, ox, oy)
-# sub LCD
-block(23, 71, 35, 12, BLACK, ox, oy); block(24, 72, 33, 10, "#9db08a", ox, oy)
+# sub LCD showing "CLonE" in 7-segment digits, like the real display
+block(22, 70, 37, 14, BLACK, ox, oy); block(23, 71, 35, 12, "#a8c290", ox, oy)
+seg7(ox + 23 * U + 12, oy + 71 * U + 6, "CLonE", 4, "#1a2a14", off="#97b081", gap=4)
 # keys
 for kx in (6, 20, 34, 48):
     block(kx, 88, 10, 5, BLACK, ox, oy); block(kx + 1, 88, 8, 4, LGREY, ox, oy)
@@ -218,19 +100,9 @@ for (label, sub, by, jack_y) in (
 fy = 668
 text(32, fy, "THE [SP] JACK IS THE SMALL HOLE ON TOP,", 3, WHITE)
 text(32, fy + 28, "BETWEEN THE ANTENNA AND THE TUNING DIAL.", 3, WHITE)
-text(32, fy + 62, "THEN: RADIO OFF, HOLD [MODE]+[UP], PRESS [POWER] 2 SEC -> CLONE", 2, ORANGE)
+w = text(32, fy + 62, "THEN: RADIO OFF, HOLD [MODE]+[UP], PRESS [POWER] 2 SEC -> ", 2, ORANGE)
+seg7(32 + w, fy + 60, "CLonE", 2, ORANGE, gap=2)
 
-# scanlines for a CRT feel
-scan = "".join('<rect x="0" y="%d" width="%d" height="1" fill="#000" opacity="0.18"/>' % (y, W)
-               for y in range(2, H, 4))
-
-out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" shape-rendering="crispEdges">' % (W, H, W, H),
-       "<title>Plug the clone cable into the [SP] jack on the top of the radio, between the antenna and the tuning dial. "
-       "Not the [A/V OUT] or [DC 6V] jacks on the right side.</title>"]
-out += ['<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % r for r in rects]
-out.append(scan)
-out.append("</svg>")
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sp-jack.svg")
-with open(path, "w") as f:
-    f.write("\n".join(out) + "\n")
-print("wrote", path, len(rects), "pixels")
+save("sp-jack.svg", "Plug the clone cable into the [SP] jack on the top of the radio, between the antenna and "
+     "the tuning dial. Not the [A/V OUT] or [DC 6V] jacks on the right side. In clone mode the small "
+     "display shows CLonE.")
