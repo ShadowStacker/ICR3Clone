@@ -31,6 +31,8 @@ Run **ICR3Clone.exe**. You don't need to install anything on Windows 10 or 11, b
 
 ## Cable
 
+![Wiring diagram: adapter GND to plug sleeve; RXD to ring; TXD through a 1 kΩ resistor to ring; tip and VCC not connected](docs/wiring.svg)
+
 | Plug contact | Adapter |
 |---|---|
 | Sleeve | GND |
