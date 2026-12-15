@@ -110,6 +110,10 @@ static class Tests
         try { R3Mem.SetFreqHz(g, 0, 146521000); Check(false, "146.521 rejected"); } catch (ArgumentException) { Check(true, "146.521 rejected (not on 5 / 6.25 kHz grid)"); }
         try { R3Mem.SetName(g, 0, "TOOLONG"); Check(false, "7-char name rejected"); } catch (ArgumentException) { Check(true, "7-character name rejected"); }
         try { R3Mem.SetName(g, 0, "a@b"); Check(false, "'@' rejected"); } catch (ArgumentException) { Check(true, "'@' rejected"); }
+        try { R3Mem.SetFreqHz(g, 0, 2500000000L); Check(false, "2500 MHz rejected"); } catch (ArgumentException) { Check(true, "frequency above 2450.095 MHz rejected"); }
+        Check(R3Mem.InUsGap(821750000) && R3Mem.InUsGap(863750000) && !R3Mem.InUsGap(815750000) && !R3Mem.InUsGap(902000000), "U.S. 816-902 MHz gap detection");
+        var gm = (byte[])m.Clone(); R3Mem.Init(gm, R3Mem.Offset(260)); R3Mem.SetFreqHz(gm, R3Mem.Offset(260), 851750000);
+        Check(R3Mem.UsGapRows(gm).Count == 1 && R3Mem.UsGapRows(gm)[0] == 260 && R3Mem.UsGapRows(m).Count == 0, "image scan finds the gap channel");
         R3Mem.SetName(g, 0, ""); Check(Rec(g, 0).Skip(10).All(b => b == 0xFF), "empty name stored as FF");
         R3Mem.SetTone(g, 0, 12); R3Mem.SetMode(g, 0, 2); Check(R3Mem.GetTone(g, 0) == 12 && R3Mem.GetMode(g, 0) == 2, "mode and tone bits independent");
         Check(R3Mem.FormatMHz(437106250) == "437.10625" && R3Mem.FormatMHz(146520000) == "146.520", "frequency formatting");

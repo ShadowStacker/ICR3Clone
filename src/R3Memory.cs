@@ -44,6 +44,26 @@ namespace ICR3Clone
             { 0x01, 0x46, 0x01, 0x00, 0x00, 0x00, 0x60, 0x00, 0x08, 0x04,
               0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
+        // Receive coverage (manual, specifications). Non-U.S. versions: 0.495-2450.095 MHz.
+        // U.S. version: 0.495-815.995 and 902-2450.095 MHz. A U.S. radio resets its whole
+        // memory ("CLEAR" at power-on) if a stored channel is inside the 816-902 MHz gap.
+        public const long MinHz = 495000, MaxHz = 2450095000L;
+        public const long UsGapLow = 815995000, UsGapHigh = 902000000;
+
+        public static bool InUsGap(long hz) { return hz > UsGapLow && hz < UsGapHigh; }
+
+        // Rows (channels and scan edges) whose frequency a U.S. radio can't store.
+        public static System.Collections.Generic.List<int> UsGapRows(byte[] m)
+        {
+            var rows = new System.Collections.Generic.List<int>();
+            for (int r = 0; r < Rows; r++)
+            {
+                int o = Offset(r);
+                if (o + 16 <= m.Length && !IsEmpty(m, o) && InUsGap(GetFreqHz(m, o))) rows.Add(r);
+            }
+            return rows;
+        }
+
         public static int Offset(int row) { return row < Channels ? row * 16 : EdgeBase + (row - Channels) * 16; }
 
         public static string Label(int row)
@@ -92,7 +112,8 @@ namespace ICR3Clone
 
         public static void SetFreqHz(byte[] m, int o, long hz)
         {
-            if (hz < 100000 || hz > 3999999999L) throw new ArgumentException("Frequency out of range.");
+            if (hz < MinHz || hz > MaxHz)
+                throw new ArgumentException("The IC-R3 receives 0.495 - 2450.095 MHz.");
             bool flag = ChooseFlag(hz, m[o + 9] & 0x0F);
             string d = hz.ToString("0000000000");
             if (d[0] > '3') throw new ArgumentException("Frequency out of range.");

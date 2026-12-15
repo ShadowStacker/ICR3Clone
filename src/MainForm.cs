@@ -6,7 +6,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("IC-R3 Clone")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.0.0")]
 
 namespace ICR3Clone
 {
@@ -264,6 +264,12 @@ namespace ICR3Clone
                         long hz = R3Mem.ParseMHz(text);
                         if (R3Mem.IsEmpty(m, o)) R3Mem.Init(m, o);
                         R3Mem.SetFreqHz(m, o, hz);
+                        if (R3Mem.InUsGap(hz))
+                            BeginInvoke(new Action(() => MessageBox.Show(this, R3Mem.Label(r) + ": " + R3Mem.FormatMHz(hz) +
+                                " MHz is inside 816 - 902 MHz, which the U.S. version of the IC-R3 cannot receive.\n\n" +
+                                "Writing this channel to a U.S. radio makes it reset its whole memory (\"CLEAR\" at power-on). " +
+                                "Only keep it if your radio is a non-U.S. version.", "IC-R3 Clone",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning)));
                     }
                 }
                 else if (R3Mem.IsEmpty(m, o))
@@ -416,6 +422,15 @@ namespace ICR3Clone
         {
             CommitEdits();
             if (img == null) { MessageBox.Show("Read or open an image first."); return; }
+            var gap = R3Mem.UsGapRows(img.Mem);
+            if (gap.Count > 0)
+            {
+                var names = string.Join(", ", gap.ConvertAll(R3Mem.Label).ToArray());
+                if (MessageBox.Show(this, "These channels are inside 816 - 902 MHz: " + names + "\n\n" +
+                    "The U.S. version of the IC-R3 cannot receive those frequencies, and it resets its whole memory " +
+                    "(\"CLEAR\" at power-on) if they are written to it.\n\nWrite anyway? Choose Yes only for a non-U.S. radio.",
+                    "IC-R3 Clone", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            }
             if (MessageBox.Show(this, "Write this image to the radio?\n\nThe radio must show 'CLonE'. " +
                 "This overwrites all its memories and settings.", "IC-R3 Clone",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;

@@ -79,6 +79,7 @@ Run **ICR3Clone.exe**. You don't need to install anything on Windows 10 or 11, b
 - **Tone frequency is editable but unverified:** it's a best guess until confirmed with a test dump.
 - **Kept as-is (not decoded yet):** duplex direction, tone squelch on/off, skip and PSKIP.
 - To create a channel, type a frequency into an empty row. To delete one, clear its frequency.
+- **U.S. radios: never store 816–902 MHz.** The U.S. version only covers 0.495–815.995 and 902–2450.095 MHz. If a channel in that gap is written to it, the radio resets its whole memory at the next power-on and shows **CLEAR** (confirmed on a real radio). The editor warns when you enter such a frequency, and *Write* asks before sending an image that contains one. Non-U.S. versions cover the full 0.495–2450.095 MHz.
 - Values the editor doesn't recognise are shown as `raw N` and left unchanged.
 
 ## Memory layout (decoded so far)
@@ -127,3 +128,4 @@ Run **ICR3Clone.exe**. You don't need to install anything on Windows 10 or 11, b
 
 - **Reading and writing work on a real IC-R3** with the 1 kΩ resistor cable. Always read and save a backup before writing.
 - **The editor is partial:** see the list above of fields that aren't decoded yet.
+- **"CLEAR" at power-on** means the radio rejected its memory and reset to factory settings. Nothing is damaged: write your backup back. The known cause is a channel in the U.S. 816–902 MHz gap (see above).
